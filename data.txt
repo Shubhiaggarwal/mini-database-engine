@@ -1,0 +1,5 @@
+2,RAHUL,98
+3,AMAN,87
+2,Rahul,70
+3,Aman,40
+7,satvik,90
