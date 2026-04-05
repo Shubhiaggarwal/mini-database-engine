@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mini DB Project</title>
+
+    <style>
+        body {
+            background-color: #da7f7f;
+            font-family: Arial;
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        input {
+            padding: 8px;
+            margin: 5px;
+        }
+
+        button {
+            color: #634cd6;
+            padding: 10px;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        #output {
+            margin-top: 20px;
+            white-space: pre-wrap;
+            text-align: left;
+            width: 60%;
+            margin-left: auto;
+            margin-right: auto;
+            border: 1px solid rgb(54, 3, 3);
+            padding: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Mini Database UI</h1>
+
+    <!-- CREATE TABLE -->
+    <h3>Create Table</h3>
+    <button onclick="createTable()">Create Students Table</button>
+
+    <hr>
+
+    <!-- INSERT -->
+    <h3>Insert Data</h3>
+    <input type="text" id="name" placeholder="Enter Name">
+    <button onclick="insertData()">Insert</button>
+
+    <hr>
+
+    <!-- SELECT -->
+    <h3>View Data</h3>
+    <button onclick="getData()">Show All Data</button>
+
+    <!-- OUTPUT -->
+    <div id="output">Data will appear here...</div>
+
+    <script>
+        function createTable() {
+            fetch("http://localhost:8080/create")
+                .then(res => res.text())
+                .then(data => {
+                    console.log(data);
+                    alert(data);
+                });
+        }
+
+        function insertData() {
+            let name = document.getElementById("name").value.trim();
+
+            if(name === "") {
+                alert("Please enter a name");
+                return;
+            }
+
+            fetch("http://localhost:8080/insert?name=" + encodeURIComponent(name))
+                .then(res => res.text())
+                .then(data => {
+                    console.log(data);
+                    alert(data);
+                });
+        }
+
+        function getData() {
+            fetch("http://localhost:8080/select")
+                .then(res => res.json()) // ✅ Parse JSON
+                .then(data => {
+                    console.log(data);
+
+                    if(data.length === 0) {
+                        document.getElementById("output").innerText = "No data found!";
+                        return;
+                    }
+
+                    // Build a string to display each row
+                    let outputStr = "";
+                    data.forEach(row => {
+                        outputStr += `ID: ${row.id}  |  Name: ${row.name}\n`;
+                    });
+
+                    document.getElementById("output").innerText = outputStr;
+                })
+                .catch(err => {
+                    console.error("Failed to fetch data:", err);
+                    document.getElementById("output").innerText = "Error fetching data.";
+                });
+        }
+    </script>
+</body>
+</html>
